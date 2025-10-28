@@ -113,6 +113,14 @@ default-gui: "categories"
 # make sure to remove the [] to enable this feature
 teleport-commands: []
 
+# decrease soul points when LamDeathPenalties is installed
+lam-death-penalties:
+  enabled: true
+  # how many soul points to remove every time a player uses a warp
+  warp-cost: 1
+  # should we send the player a message after deducting points?
+  send-message: true
+
 # to disable categories you can set this to []
 # also make sure to remove the category selector from the gui
 #

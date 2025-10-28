@@ -109,6 +109,9 @@ money:
   take: "&#33EEBB%price% &#BBFFDDwas removed from your balance!"
   got: "&#BBFFDDYou have withdrawn &#33EEBB%price% &#BBFFDDfrom the warp's bank!"
 
+lamdeathpenalties:
+  spent: "&#FF7777You spent &#FF5555%points% &#FF7777soul point(s). &#FFBB55Remaining: &#FFDD77%remaining%."
+
 admin:
   deleted: "&#FF4444You have deleted the &#FF0000%warp% &#FF4444warp!"
   setowner: "&#FF4444You have transferred the &#FF0000%warp% &#FF4444warp to &#FF0000%player%&#FF4444!"
@@ -164,4 +167,4 @@ commands:
 update-notifier: "&#88CCFFThere is a new version of AxPlayerWarps available! &#DDDDDD(&#FFFFFFcurrent: &#FF0000%current% &#DDDDDD| &#FFFFFFlatest: &#00FF00%latest%&#DDDDDD)"
 
 # do not change this
-version: 4
+version: 5

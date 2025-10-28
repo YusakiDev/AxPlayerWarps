@@ -5,38 +5,36 @@ import com.artillexstudios.axintegrations.AxIntegrations;
 import com.artillexstudios.axintegrations.integration.protection.ProtectionIntegration;
 import com.artillexstudios.axintegrations.integration.protection.ProtectionIntegrations;
 import com.artillexstudios.axplayerwarps.hooks.currency.AxQuestBoardHook;
-import com.artillexstudios.axplayerwarps.hooks.currency.BeastTokensHook;
-import com.artillexstudios.axplayerwarps.hooks.currency.CoinsEngineHook;
 import com.artillexstudios.axplayerwarps.hooks.currency.CurrencyHook;
-import com.artillexstudios.axplayerwarps.hooks.currency.EcoBitsHook;
 import com.artillexstudios.axplayerwarps.hooks.currency.ExperienceHook;
-import com.artillexstudios.axplayerwarps.hooks.currency.KingdomsXHook;
 import com.artillexstudios.axplayerwarps.hooks.currency.PlaceholderCurrencyHook;
 import com.artillexstudios.axplayerwarps.hooks.currency.PlayerPointsHook;
 import com.artillexstudios.axplayerwarps.hooks.currency.RedisEconomyHook;
-import com.artillexstudios.axplayerwarps.hooks.currency.RivalHarvesterHoesHook;
 import com.artillexstudios.axplayerwarps.hooks.currency.RoyaleEconomyHook;
-import com.artillexstudios.axplayerwarps.hooks.currency.SuperMobCoinsHook;
-import com.artillexstudios.axplayerwarps.hooks.currency.TheOnlyMobCoins;
 import com.artillexstudios.axplayerwarps.hooks.currency.TokenManagerHook;
-import com.artillexstudios.axplayerwarps.hooks.currency.UltraEconomyHook;
 import com.artillexstudios.axplayerwarps.hooks.currency.VaultHook;
 import com.artillexstudios.axplayerwarps.hooks.other.PlaceholderAPIHook;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.RegisteredServiceProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.yusaki.lamDeathPenalties.api.LamDeathPenaltiesAPI;
 
 import java.util.ArrayList;
 import java.util.Map;
+import java.util.UUID;
 
 import static com.artillexstudios.axplayerwarps.AxPlayerWarps.CURRENCIES;
+import static com.artillexstudios.axplayerwarps.AxPlayerWarps.CONFIG;
 import static com.artillexstudios.axplayerwarps.AxPlayerWarps.HOOKS;
+import static com.artillexstudios.axplayerwarps.AxPlayerWarps.MESSAGEUTILS;
 
 public class HookManager {
     private static final ArrayList<CurrencyHook> currency = new ArrayList<>();
+    private static LamDeathPenaltiesAPI lamDeathPenaltiesAPI = null;
 
     public static void setupHooks() {
         if (Bukkit.getPluginManager().getPlugin("PlaceholderAPI") != null) {
@@ -65,6 +63,17 @@ public class HookManager {
         if (CURRENCIES.getBoolean("currencies.Experience.register", true))
             currency.add(new ExperienceHook());
 
+        lamDeathPenaltiesAPI = null;
+        if (CONFIG.getBoolean("lam-death-penalties.enabled", true) && Bukkit.getPluginManager().getPlugin("LamDeathPenalties") != null) {
+            RegisteredServiceProvider<LamDeathPenaltiesAPI> provider = Bukkit.getServicesManager().getRegistration(LamDeathPenaltiesAPI.class);
+            if (provider != null) {
+                lamDeathPenaltiesAPI = provider.getProvider();
+                Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into LamDeathPenalties!"));
+            } else {
+                Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#FF4444[AxPlayerWarps] Failed to hook into LamDeathPenalties! API provider missing."));
+            }
+        }
+
         if (CURRENCIES.getBoolean("currencies.Vault.register", true) && Bukkit.getPluginManager().getPlugin("Vault") != null) {
             currency.add(new VaultHook());
             Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into Vault!"));
@@ -75,43 +84,9 @@ public class HookManager {
             Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into PlayerPoints!"));
         }
 
-        if (CURRENCIES.getBoolean("currencies.CoinsEngine.register", true) && Bukkit.getPluginManager().getPlugin("CoinsEngine") != null) {
-            for (Map<Object, Object> curr : CURRENCIES.getMapList("currencies.CoinsEngine.enabled")) {
-                currency.add(new CoinsEngineHook((String) curr.get("currency-name"), (String) curr.get("name")));
-            }
-            Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into CoinsEngine!"));
-        }
-
         if (CURRENCIES.getBoolean("currencies.RoyaleEconomy.register", true) && Bukkit.getPluginManager().getPlugin("RoyaleEconomy") != null) {
             currency.add(new RoyaleEconomyHook());
             Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into RoyaleEconomy!"));
-        }
-
-        if (CURRENCIES.getBoolean("currencies.UltraEconomy.register", true) && Bukkit.getPluginManager().getPlugin("UltraEconomy") != null) {
-            for (Map<Object, Object> curr : CURRENCIES.getMapList("currencies.UltraEconomy.enabled")) {
-                currency.add(new UltraEconomyHook((String) curr.get("currency-name"), (String) curr.get("name")));
-            }
-            Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into UltraEconomy!"));
-        }
-
-        if (CURRENCIES.getBoolean("currencies.KingdomsX.register", true) && Bukkit.getPluginManager().getPlugin("Kingdoms") != null) {
-            currency.add(new KingdomsXHook());
-            Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into KingdomsX!"));
-        }
-
-        if (CURRENCIES.getBoolean("currencies.RivalHarvesterHoes.register", true) && Bukkit.getPluginManager().getPlugin("RivalHarvesterHoes") != null) {
-            currency.add(new RivalHarvesterHoesHook());
-            Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into RivalHarvesterHoes!"));
-        }
-
-        if (CURRENCIES.getBoolean("currencies.SuperMobCoins.register", true) && Bukkit.getPluginManager().getPlugin("SuperMobCoins") != null) {
-            currency.add(new SuperMobCoinsHook());
-            Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into SuperMobCoins!"));
-        }
-
-        if (CURRENCIES.getBoolean("currencies.TheOnly-MobCoins.register", true) && Bukkit.getPluginManager().getPlugin("TheOnly-MobCoins") != null) {
-            currency.add(new TheOnlyMobCoins());
-            Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into TheOnly-MobCoins!"));
         }
 
         if (CURRENCIES.getBoolean("currencies.TokenManager.register", true) && Bukkit.getPluginManager().getPlugin("TokenManager") != null) {
@@ -129,18 +104,6 @@ public class HookManager {
                 currency.add(new RedisEconomyHook((String) curr.get("currency-name"), (String) curr.get("name")));
             }
             Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into RedisEconomy!"));
-        }
-
-        if (CURRENCIES.getBoolean("currencies.BeastTokens.register", true) && Bukkit.getPluginManager().getPlugin("BeastTokens") != null) {
-            currency.add(new BeastTokensHook());
-            Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into BeastTokens!"));
-        }
-
-        if (CURRENCIES.getBoolean("currencies.EcoBits.register", true) && Bukkit.getPluginManager().getPlugin("EcoBits") != null) {
-            for (Map<Object, Object> curr : CURRENCIES.getMapList("currencies.EcoBits.enabled")) {
-                currency.add(new EcoBitsHook((String) curr.get("currency-name"), (String) curr.get("name")));
-            }
-            Bukkit.getConsoleSender().sendMessage(StringUtils.formatToString("&#33FF33[AxPlayerWarps] Hooked into EcoBits!"));
         }
 
         for (String str : CURRENCIES.getSection("placeholder-currencies").getRoutesAsStrings(false)) {
@@ -179,5 +142,27 @@ public class HookManager {
             return false;
         }
         return true;
+    }
+
+    public static void handleLamDeathPenalties(@NotNull Player player) {
+        if (lamDeathPenaltiesAPI == null) return;
+
+        int cost = Math.max(0, CONFIG.getInt("lam-death-penalties.warp-cost", 0));
+        if (cost <= 0) return;
+
+        UUID uuid = player.getUniqueId();
+        int before = lamDeathPenaltiesAPI.getSoulPoints(uuid);
+        if (before <= 0) return;
+
+        lamDeathPenaltiesAPI.removeSoulPoints(uuid, cost);
+        int deducted = Math.min(cost, before);
+
+        if (deducted <= 0) return;
+        if (!CONFIG.getBoolean("lam-death-penalties.send-message", true)) return;
+
+        MESSAGEUTILS.sendLang(player, "lamdeathpenalties.spent", Map.of(
+                "%points%", Integer.toString(deducted),
+                "%remaining%", Integer.toString(Math.max(0, lamDeathPenaltiesAPI.getSoulPoints(uuid)))
+        ));
     }
 }

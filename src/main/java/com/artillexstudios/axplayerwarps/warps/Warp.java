@@ -8,6 +8,7 @@ import com.artillexstudios.axplayerwarps.category.Category;
 import com.artillexstudios.axplayerwarps.database.impl.Base;
 import com.artillexstudios.axplayerwarps.enums.Access;
 import com.artillexstudios.axplayerwarps.enums.AccessList;
+import com.artillexstudios.axplayerwarps.hooks.HookManager;
 import com.artillexstudios.axplayerwarps.hooks.currency.CurrencyHook;
 import com.artillexstudios.axplayerwarps.placeholders.Placeholders;
 import org.bukkit.Bukkit;
@@ -386,6 +387,8 @@ public class Warp {
             confirmPaid.remove(player);
 
             PaperUtils.teleportAsync(player, location);
+
+            HookManager.handleLamDeathPenalties(player);
 
             for (String m : CONFIG.getStringList("teleport-commands")) {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), Placeholders.parse(this, player, m).replace("%player%", player.getName()));

@@ -51,15 +51,8 @@ softdepend:
   - Towny
   - WorldGuard
   - AxQuestBoard
-  - BeastTokens
-  - CoinsEngine
-  - EcoBits
-  - Kingdoms
+  - LamDeathPenalties
   - PlayerPoints
-  - RivalHarvesterHoes
   - RoyaleEconomy
-  - SuperMobCoins
-  - TheOnly-MobCoins
   - TokenManager
-  - UltraEconomy
   - Vault

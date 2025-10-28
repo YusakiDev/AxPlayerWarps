@@ -33,30 +33,6 @@ currencies:
   RoyaleEconomy:
     register: true
     name: "%price% money"
-  CoinsEngine:
-    register: true
-    enabled:
-      - currency-name: "coins"
-        name: "%price% coins"
-      - currency-name: "money"
-        name: "%price% money"
-  UltraEconomy:
-    register: true
-    enabled:
-      - currency-name: "coins"
-        name: "%price% coins"
-  KingdomsX:
-    register: true
-    name: "%price% nexus points"
-  RivalHarvesterHoes:
-    register: true
-    name: "%price% essence"
-  SuperMobCoins:
-    register: true
-    name: "%price% mobcoin"
-  TheOnly-MobCoins:
-    register: true
-    name: "%price% mobcoins"
   TokenManager:
     register: true
     name: "%price% tokens"
@@ -68,14 +44,6 @@ currencies:
     enabled:
       - currency-name: "coins"
         name: "%price% coins"
-  BeastTokens:
-    register: true
-    name: "%price% tokens"
-  EcoBits:
-    register: true
-    enabled:
-      - currency-name: "crystals"
-        name: "%price% crystals"
 
 # do not change this
 version: 1
